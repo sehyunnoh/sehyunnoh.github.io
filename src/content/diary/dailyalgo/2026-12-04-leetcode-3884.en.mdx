@@ -1,0 +1,59 @@
+---
+title: 'LeetCode 3884'
+description: 'Restarting Daily Algo after two weeks: finding a matching character from both ends (Two Pointer)'
+pubDate: '2026-12-04'
+tags: ['daily', 'algo', 'leetcode', 'two-pointer']
+---
+
+## Today in a Nutshell
+
+I planned to solve one problem every morning, but after solving a single one, about two weeks slipped by. Time to reflect. Today is day 1 again.
+
+## Problem
+
+LeetCode 3884: Given a string `s`, return the smallest index `i` where the `i`-th character from the left end equals the `i`-th character from the right end. If there is no such index, return `-1`.
+
+## Approach 1: Loop from the front to the middle
+
+- Loop from the first index to the middle, and return `i` as soon as `s[i] == s[len(s)-i-1]`.
+- If the loop finishes without returning, return `-1` at the end.
+- Time complexity O(n), space complexity O(1).
+
+```python
+class Solution:
+    def firstMatchingIndex(self, s: str) -> int:
+        for i in range(len(s)//2+1):
+            if s[i] == s[len(s)-i-1]:
+                return i
+        return -1
+```
+
+## Approach 2: Two Pointer
+
+After solving it, I realized it could also be done with two pointers.
+
+- Create `left` and `right` pointers starting from both ends.
+- Narrow them one step at a time, and return `left` when `s[left] == s[right]`.
+- When the pointers cross, the loop ends and we return `-1`.
+- Time complexity O(n), space complexity O(1).
+
+```python
+class Solution:
+    def firstMatchingIndex(self, s: str) -> int:
+        left, right = 0, len(s) - 1
+        while left <= right:
+            if s[left] == s[right]:
+                return left
+            left += 1
+            right -= 1
+        return -1
+```
+
+## Summary
+
+| Method | Time | Space |
+| --- | --- | --- |
+| Loop from front to middle | O(n) | O(1) |
+| Two Pointer | O(n) | O(1) |
+
+The complexity is the same, but the two-pointer version reads better because it shows the intent of closing in from both ends. Let's keep going tomorrow.
