@@ -1,0 +1,75 @@
+---
+title: 'LeetCode 3561. Resulting String After Adjacent Removals'
+description: '어제에 이어 이틀째 Daily Algo, 스택으로 인접한 문자 제거하기'
+pubDate: '2026-12-05'
+tags: ['daily', 'algo', 'leetcode', 'stack']
+---
+
+## 오늘의 한 줄
+
+어제에 이어서 오늘도 LeetCode를 풀었다. 이틀 연속이다. 내용은 어렵지 않았다.
+
+## 문제
+
+LeetCode 3561: 문자열을 왼쪽부터 쭉 스캔하면서 **알파벳상 인접한 두 문자**(`a`와 `b`, `z`와 `a` 등)가 붙어 있으면 제거한다. 더 이상 제거할 수 없을 때 남는 문자열을 반환한다.
+
+## 접근
+
+- 스택을 하나 만들고 index 0부터 한 글자씩 돌면서 스택의 맨 위와 비교한다.
+- 인접하면 스택에서 **pop**, 인접하지 않으면 스택에 **push**한다.
+- 끝까지 돌고 나면 스택에 남은 문자를 이어 붙여 반환한다.
+- 문자열을 한 번만 훑으므로 시간 복잡도 O(n), 스택 때문에 공간 복잡도도 O(n)이다.
+
+## 내가 짠 코드
+
+인접 여부를 판단하는 `isAdjacent` helper 함수를 따로 만들었다. 두 문자를 아스키값으로 바꿔 서로 뺀 뒤 절댓값을 취하고, 그 값이 1 또는 25이면 인접한 것으로 판단했다. 25는 `a`와 `z`처럼 알파벳 끝과 처음이 이어지는 경우다.
+
+```python
+class Solution:
+    def resultingString(self, s: str) -> str:
+        left = []
+        for right_value in s:
+            if not left:
+                left.append(right_value)
+                continue
+            left_value = left[-1]
+            if self.isAdjacent(left_value, right_value):
+                left.pop()
+            else:
+                left.append(right_value)
+
+        return "".join(left)
+
+    def isAdjacent(self, a, b):
+        diff = abs(ord(a) - ord(b))
+        return diff == 1 or diff == 25
+```
+
+## Gemini가 간결하게 만든 코드
+
+Gemini에게 좀 더 간결하게 만들어 달라고 했더니 아래처럼 나왔다.
+
+```python
+class Solution:
+
+    def resultingString(self, s: str) -> str:
+        stack = []
+
+        for ch in s:
+            if stack and abs(ord(stack[-1]) - ord(ch)) in (1, 25):
+                stack.pop()
+            else:
+                stack.append(ch)
+
+        return "".join(stack)
+```
+
+## 비교
+
+| | 내 코드 | 간결한 코드 |
+| --- | --- | --- |
+| 스택이 비었을 때 처리 | `if not left`로 따로 분기 | `stack and ...`로 한 번에 처리 |
+| 인접 판단 | helper 함수 + `diff == 1 or diff == 25` | `abs(ord(stack[-1]) - ord(ch)) in (1, 25)` |
+| 시간 / 공간 | O(n) / O(n) | O(n) / O(n) |
+
+로직은 완전히 같다. 다만 `abs(ord(stack[-1]) - ord(ch)) in (1, 25)` 한 줄로 이렇게 깔끔하게 줄일 수 있다는 걸 보고 감탄이 절로 나왔다. 빈 스택 체크도 `stack and ...`로 합치면 `continue` 분기가 필요 없어진다. 내일도 이어가자.

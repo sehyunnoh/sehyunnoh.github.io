@@ -1,0 +1,75 @@
+---
+title: 'LeetCode 3561. Resulting String After Adjacent Removals'
+description: 'Day two of Daily Algo: removing adjacent characters with a stack'
+pubDate: '2026-12-05'
+tags: ['daily', 'algo', 'leetcode', 'stack']
+---
+
+## Today in a Nutshell
+
+I solved a LeetCode problem again today, continuing from yesterday. That makes two days in a row. The problem wasn't hard.
+
+## Problem
+
+LeetCode 3561: Scan the string from the left, and whenever two **alphabetically adjacent characters** (such as `a` and `b`, or `z` and `a`) sit next to each other, remove them. Return the string that remains when nothing more can be removed.
+
+## Approach
+
+- Create a stack, go through the string one character at a time starting at index 0, and compare each character with the top of the stack.
+- If they are adjacent, **pop** from the stack. If not, **push** the character.
+- After the loop, join the characters left in the stack and return them.
+- The string is scanned once, so time complexity is O(n), and because of the stack, space complexity is also O(n).
+
+## My Code
+
+I made a separate `isAdjacent` helper to check adjacency. It converts both characters to their ASCII values, subtracts them, takes the absolute value, and treats the pair as adjacent if the result is 1 or 25. The 25 covers the wraparound case like `a` and `z`.
+
+```python
+class Solution:
+    def resultingString(self, s: str) -> str:
+        left = []
+        for right_value in s:
+            if not left:
+                left.append(right_value)
+                continue
+            left_value = left[-1]
+            if self.isAdjacent(left_value, right_value):
+                left.pop()
+            else:
+                left.append(right_value)
+
+        return "".join(left)
+
+    def isAdjacent(self, a, b):
+        diff = abs(ord(a) - ord(b))
+        return diff == 1 or diff == 25
+```
+
+## The More Concise Version from Gemini
+
+I asked Gemini to make it more concise, and this is what it gave me.
+
+```python
+class Solution:
+
+    def resultingString(self, s: str) -> str:
+        stack = []
+
+        for ch in s:
+            if stack and abs(ord(stack[-1]) - ord(ch)) in (1, 25):
+                stack.pop()
+            else:
+                stack.append(ch)
+
+        return "".join(stack)
+```
+
+## Comparison
+
+| | My code | Concise code |
+| --- | --- | --- |
+| Handling an empty stack | Separate branch with `if not left` | Folded in with `stack and ...` |
+| Adjacency check | Helper + `diff == 1 or diff == 25` | `abs(ord(stack[-1]) - ord(ch)) in (1, 25)` |
+| Time / Space | O(n) / O(n) | O(n) / O(n) |
+
+The logic is exactly the same. Still, I couldn't help admiring how `abs(ord(stack[-1]) - ord(ch)) in (1, 25)` squeezes it into one clean line. Merging the empty-stack check into `stack and ...` also removes the need for the `continue` branch. Let's keep going tomorrow.
