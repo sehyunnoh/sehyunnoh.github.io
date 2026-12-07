@@ -1,0 +1,61 @@
+---
+title: 'LeetCode 2086. Minimum Number of Food Buckets to Feed the Hamsters'
+description: 'Restarting after a weekend streak break: placing hamster food buckets in a single loop'
+pubDate: '2026-12-07'
+tags: ['daily', 'algo', 'leetcode', 'greedy']
+---
+
+## Today in a Nutshell
+
+I got lazy over the weekend and missed my streak again. It's Monday, so I'm starting over.
+
+## Problem
+
+LeetCode 2086: You get a string of cute hamsters (`H`) and empty spots (`.`). A hamster can eat from a food bucket on its **left or right**. Find the **minimum number of buckets** needed to feed every hamster, or return `-1` if it's impossible.
+
+## Approach
+
+My first idea went like this.
+
+- If there's an `HHH`, the middle hamster is blocked on both sides, so return `-1`.
+- If there's an `H.H`, one bucket in the middle feeds both hamsters, so increase the bucket count and remove that part.
+- After that, add one bucket for each remaining `H` and return the total.
+
+But this needed several passes over the string. After thinking more, I realized it can be done in **a single loop**.
+
+- Scan from the left. When I meet a hamster, check whether I can place a bucket on its **right**. If so, place it there, since it might also cover the next hamster.
+- If the right side doesn't work, place the bucket on the **left**.
+- If neither works, return `-1`.
+- The string is scanned once, so time complexity is O(n), and no extra space is needed, so space is O(1).
+
+## My Code
+
+```python
+class Solution:
+    def minimumBuckets(self, hamsters: str) -> int:
+        n = len(hamsters)
+        buckets = 0
+        i = 0
+
+        while i < n:
+            if hamsters[i] == 'H':
+                # If a bucket can go at i+1, place it first (it can cover both i and i+2)
+                if i+1 < n and hamsters[i+1] == '.':
+                    buckets += 1
+                    # The bucket at i+1 already handles i, i+1, and i+2.
+                    i += 3
+                    continue
+                # If the right side doesn't work, check whether i-1 is empty
+                elif i-1>=0 and hamsters[i-1] == '.':
+                    buckets += 1
+                else:
+                    return -1
+            i += 1 
+        return buckets
+```
+
+Placing a bucket on the right handles `i`, `i+1`, and `i+2`, so the index jumps ahead by 3.
+
+## Reflection
+
+While implementing it, I kept forgetting the syntax. Is this the downside of relying on AI? It made me feel that I need to keep solving algorithm problems consistently, especially at times like this.

@@ -1,0 +1,61 @@
+---
+title: 'LeetCode 2086. Minimum Number of Food Buckets to Feed the Hamsters'
+description: '주말에 놓친 streak을 월요일에 다시 시작, 한 번의 loop로 햄스터 먹이통 배치하기'
+pubDate: '2026-12-07'
+tags: ['daily', 'algo', 'leetcode', 'greedy']
+---
+
+## 오늘의 한 줄
+
+주말에 게으름을 피우다 또 streak을 놓쳤다. 월요일이 되었으니 다시 시작한다.
+
+## 문제
+
+LeetCode 2086: 귀여운 햄스터(`H`)와 빈칸(`.`)으로 이루어진 문자열이 주어진다. 햄스터는 자기 **왼쪽 또는 오른쪽**에 있는 food bucket을 먹을 수 있다. 모든 햄스터가 먹이를 먹을 수 있게 하는 **최소한의 bucket 개수**를 구한다. 불가능하면 `-1`을 반환한다.
+
+## 접근
+
+처음에는 이렇게 생각했다.
+
+- `HHH`가 있으면 가운데 햄스터는 양쪽이 모두 막혀 있으니 불가능하므로 `-1`.
+- `H.H`가 있으면 가운데 빈칸에 bucket 하나로 두 햄스터를 해결하고 bucket 개수를 올린 뒤 그 부분을 지운다.
+- 지운 뒤에 남은 `H`의 개수만큼 bucket을 더해서 반환한다.
+
+그런데 이렇게 하려면 loop를 여러 번 돌려야 했다. 더 고민해 보니 **한 번의 loop**로 가능했다.
+
+- 왼쪽부터 훑다가 햄스터를 만나면 **오른쪽**에 bucket을 놓을 수 있는지 먼저 본다. 놓을 수 있으면 놓는다. 오른쪽에 놓으면 그 다음 햄스터까지 같이 커버할 가능성이 있기 때문이다.
+- 오른쪽이 안 되면 **왼쪽**에 놓는다.
+- 그것도 안 되면 `-1`을 반환한다.
+- 문자열을 한 번만 훑으므로 시간 복잡도 O(n), 추가 공간은 필요 없어 O(1)이다.
+
+## 내가 짠 코드
+
+```python
+class Solution:
+    def minimumBuckets(self, hamsters: str) -> int:
+        n = len(hamsters)
+        buckets = 0
+        i = 0
+
+        while i < n:
+            if hamsters[i] == 'H':
+                # i+1에 bucket 놓을수 있으면 우선 배치 (i, i+2 모두 커버 가능)
+                if i+1 < n and hamsters[i+1] == '.':
+                    buckets += 1
+                    # i+1에 bucket 놓았으니, i, i+1, i+2 이미 처리 됨.
+                    i += 3
+                    continue
+                # 오른쪽이 안되면 i-1이 빈칸인지 확인
+                elif i-1>=0 and hamsters[i-1] == '.':
+                    buckets += 1
+                else:
+                    return -1
+            i += 1 
+        return buckets
+```
+
+오른쪽에 bucket을 놓으면 `i`, `i+1`, `i+2`가 모두 처리되므로 `i`를 3 건너뛴다.
+
+## 느낀 점
+
+구현하면서 자꾸 문법이 생각이 안 났다. AI 사용의 폐해인가 싶었다. 이럴 때일수록 더더욱 알고리즘 문제를 꾸준히 풀어야겠다는 생각이 들었다.
