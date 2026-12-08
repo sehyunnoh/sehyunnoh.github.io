@@ -1,0 +1,92 @@
+---
+title: 'LeetCode 2256. Minimum Average Difference'
+description: 'Solving intuitively, then comparing with a Gemini refactor and reflecting on my coding skills'
+pubDate: '2026-12-08'
+tags: ['daily', 'algo', 'leetcode', 'prefix-sum']
+---
+
+## Today in a Nutshell
+
+I just solved this one intuitively. It didn't need a big idea. The real question was how effectively I could write the code.
+
+## Problem
+
+LeetCode 2256: You get an integer array `nums`. Splitting at index `i`, the **average difference** is the absolute difference between the average of the first `i + 1` elements and the average of the last `n - i - 1` elements (both rounded down). Return the index with the smallest average difference. If there's a tie, return the smallest index. If there are no elements on the right, that average is 0.
+
+## Approach
+
+- Recomputing each range sum from scratch would be O(n²), so I keep a running prefix sum `left` and grow it one element at a time.
+- The right sum comes from the total minus `left`.
+- For each index, compute the average difference and update the stored index only when a new minimum appears. Ties don't update it, so the smallest index is kept.
+- The array is scanned once, so time complexity is O(n) and space complexity is O(1).
+
+## My Code
+
+```python
+class Solution:
+    def minimumAverageDifference(self, nums: list[int]) -> int:
+        left = nums[0]
+        right = sum(nums[1:])
+        least = float('inf')
+        n = len(nums)
+        index = 0
+
+        for i in range(n):
+            num = i + 1
+            if n == num:
+                tmp = left//num
+            else:
+                tmp = abs(left//num - right//(n-num))
+            if tmp < least:
+                least = tmp
+                index = i
+            if num < n:
+                move_num = nums[num]
+                left += move_num
+                right -= move_num
+        
+        return index
+```
+
+It works, but it needs some refactoring. `left` starts at `nums[0]` and the next element is moved at the end of the loop, so the flow is one beat off. Names like `num`, `tmp`, and `move_num` also don't say much.
+
+## The Cleaner Version from Gemini
+
+I asked Gemini to clean up my code, and this is what it gave me.
+
+```python
+class Solution:
+    def minimumAverageDifference(self, nums: list[int]) -> int:
+        n = len(nums)
+        total = sum(nums)
+        left = 0
+        least = float("inf")
+        ans = 0
+
+        for i in range(n):
+            left += nums[i]
+            right = total - left
+
+            left_avg = left // (i + 1)
+            right_avg = right // (n - i - 1) if i < n - 1 else 0
+
+            diff = abs(left_avg - right_avg)
+            if diff < least:
+                least = diff
+                ans = i
+
+        return ans
+```
+
+## Comparison
+
+| | My code | Cleaner code |
+| --- | --- | --- |
+| Initial values | `left = nums[0]`, `right = sum(nums[1:])` | `left = 0`, `total = sum(nums)` |
+| Right sum | Updated at the loop end with `right -= move_num` | Computed each time as `right = total - left` |
+| Last index | Branches on `if n == num` to compute `tmp` | Handles `right_avg` as 0 with a ternary |
+| Update at loop end | `if num < n:` moves the next element | Not needed (`left += nums[i]` at the loop start) |
+| Variable names | `num`, `tmp`, `move_num` | `left_avg`, `right_avg`, `diff` |
+| Time / Space | O(n) / O(1) | O(n) / O(1) |
+
+The logic is the same, but this one is clearly easier to read. Starting `left` at 0 and adding at the top of the loop removes the whole element-moving step at the end, and the right sum is just one line, `total - left`. Since I've hardly been coding by hand lately, my coding skills have clearly slipped. I need to keep solving problems myself.
