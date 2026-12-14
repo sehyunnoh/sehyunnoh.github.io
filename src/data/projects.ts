@@ -111,6 +111,15 @@ export const PROJECTS: Project[] = [
 		group: 'study',
 	},
 	{
+		name: 'Everything Explained',
+		description: {
+			ko: '변기, 엔진, 냉장고처럼 매일 쓰는 것들이 어떻게 동작하는지 단면도를 눌러 가며 배우는 인터랙티브 지식 사이트.',
+			en: 'An interactive site for learning how everyday things like toilets, engines and fridges work, by tapping through cutaway diagrams.',
+		},
+		url: 'https://sehyunnoh.github.io/everything-explained/',
+		group: 'study',
+	},
+	{
 		name: 'Backbeat',
 			description: {
 				ko: '메트로놈, 8단계 레슨, 용어 사전으로 제로에서 시작해 드럼을 배우는 연습 도우미.',
