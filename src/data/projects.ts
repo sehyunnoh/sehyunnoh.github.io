@@ -34,6 +34,15 @@ export const PROJECTS: Project[] = [
 		featured: true,
 	},
 	{
+		name: 'Everything Explained',
+		description: {
+			ko: '변기, 엔진, 냉장고처럼 매일 쓰는 것들이 어떻게 동작하는지 단면도를 눌러 가며 배우는 인터랙티브 지식 사이트.',
+			en: 'An interactive site for learning how everyday things like toilets, engines and fridges work, by tapping through cutaway diagrams.',
+		},
+		url: 'https://sehyunnoh.github.io/everything-explained/',
+		featured: true,
+	},
+	{
 		name: 'Pickleball',
 		description: {
 			ko: '피클볼 샷과 기술을 상황별·레벨별로 정리한 영상 기반 학습 사이트.',
@@ -108,15 +117,6 @@ export const PROJECTS: Project[] = [
 			en: 'A flashcard site for learning English vocabulary.',
 		},
 		url: 'https://sehyunnoh.github.io/word-cards/',
-		group: 'study',
-	},
-	{
-		name: 'Everything Explained',
-		description: {
-			ko: '변기, 엔진, 냉장고처럼 매일 쓰는 것들이 어떻게 동작하는지 단면도를 눌러 가며 배우는 인터랙티브 지식 사이트.',
-			en: 'An interactive site for learning how everyday things like toilets, engines and fridges work, by tapping through cutaway diagrams.',
-		},
-		url: 'https://sehyunnoh.github.io/everything-explained/',
 		group: 'study',
 	},
 	{
