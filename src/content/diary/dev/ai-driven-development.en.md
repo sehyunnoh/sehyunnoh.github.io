@@ -1,5 +1,5 @@
 ---
-title: 'One a Week — Building with AI These Days'
+title: 'One a Week: Building with AI These Days'
 description: 'What it feels like to ship projects with orca, and the home server I want to build next'
 pubDate: '2026-09-13'
 heroImage: '../../../assets/dev-ai-driven-development.jpg'
@@ -16,7 +16,7 @@ I am not putting in much time, and yet the quality is genuinely beyond what I ha
 
 I am very much still learning the tool, and there is a lot I am not good at yet. But if I keep at it, I think a process and a setup that actually fit me will come together.
 
-## What's next — a home server
+## What's next: a home server
 
 On Black Friday I want to pick up a low-power mini PC, set it up as a home server, and run orca on it so I can put AI to work properly.
 
@@ -25,4 +25,4 @@ On Black Friday I want to pick up a low-power mini PC, set it up as a home serve
 
 ## What a time
 
-That I can turn what I want into something real, this quickly — I am grateful to be around for it.
+That I can turn what I want into something real, this quickly, I am grateful to be around for it.
