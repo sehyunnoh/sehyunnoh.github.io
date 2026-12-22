@@ -1,0 +1,294 @@
+---
+import FormattedDate from './FormattedDate.astro';
+import type { Locale } from '../i18n/config';
+import { tagLabel } from '../i18n/tags';
+import { useTranslations } from '../i18n/ui';
+import { postUrl, type LocalizedPost } from '../i18n/utils';
+
+interface Props {
+	posts: LocalizedPost[];
+	locale: Locale;
+}
+
+const { posts, locale } = Astro.props;
+const t = useTranslations(locale);
+
+// pubDate는 UTC 자정 기준의 달력 날짜이므로 UTC로 년/월을 뽑는다 (FormattedDate와 동일한 이유)
+const ym = (d: Date) => ({
+	year: d.getUTCFullYear(),
+	month: d.getUTCMonth() + 1,
+});
+
+// 년 -> 월 -> 글 수
+const tree = new Map<number, Map<number, number>>();
+for (const post of posts) {
+	const { year, month } = ym(post.entry.data.pubDate);
+	const months = tree.get(year) ?? new Map<number, number>();
+	months.set(month, (months.get(month) ?? 0) + 1);
+	tree.set(year, months);
+}
+const years = [...tree.entries()]
+	.sort((a, b) => b[0] - a[0])
+	.map(([year, months]) => ({
+		year,
+		count: [...months.values()].reduce((a, b) => a + b, 0),
+		months: [...months.entries()].sort((a, b) => b[0] - a[0]),
+	}));
+---
+
+<div class="archive" data-archive>
+	<div class="archive-main">
+		{
+			posts.length === 0 ? (
+				<p>{t('list.empty')}</p>
+			) : (
+				<ul class="post-list">
+					{posts.map((post) => {
+						const { year, month } = ym(post.entry.data.pubDate);
+						return (
+							<li class="post-item" data-year={year} data-month={month}>
+								<a href={postUrl(post, locale)}>
+									<h2 class="post-title">{post.entry.data.title}</h2>
+									<p class="post-date">
+										<FormattedDate date={post.entry.data.pubDate} />
+									</p>
+									<p class="post-desc">{post.entry.data.description}</p>
+									{post.entry.data.tags.length > 0 && (
+										<div class="tags">
+											{post.entry.data.tags.map((tag: string) => (
+												<span class="tag">#{tagLabel(tag, locale)}</span>
+											))}
+										</div>
+									)}
+								</a>
+							</li>
+						);
+					})}
+				</ul>
+			)
+		}
+		<p class="no-match" hidden>{t('list.empty')}</p>
+	</div>
+
+	{
+		years.length > 0 && (
+			<aside class="archive-side" aria-label={t('archive.title')}>
+				<h2 class="archive-title">{t('archive.title')}</h2>
+				<button type="button" class="archive-all active" data-all>
+					{t('archive.all')} <span class="count">{posts.length}</span>
+				</button>
+				<ul class="year-list">
+					{years.map(({ year, count, months }) => (
+						<li class="year-item">
+							<button type="button" class="year-btn" data-year={year}>
+								{t('archive.year')(year)} <span class="count">{count}</span>
+							</button>
+							<ul class="month-list">
+								{months.map(([month, n]) => (
+									<li>
+										<button type="button" class="month-btn" data-year={year} data-month={month}>
+											{t('archive.month')(month)} <span class="count">{n}</span>
+										</button>
+									</li>
+								))}
+							</ul>
+						</li>
+					))}
+				</ul>
+			</aside>
+		)
+	}
+</div>
+
+<style>
+	.archive {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 160px;
+		gap: 2.5rem;
+		align-items: start;
+	}
+	.post-list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+	.post-item[hidden] {
+		display: none;
+	}
+	.post-item a {
+		display: block;
+		text-decoration: none;
+		padding: 1.5rem;
+		border: 1px solid rgb(var(--gray-light));
+		border-radius: 8px;
+		transition: box-shadow 0.2s ease;
+	}
+	.post-item a:hover {
+		box-shadow: var(--box-shadow);
+	}
+	.post-title {
+		margin: 0 0 0.25rem 0;
+		font-size: 1.25rem;
+		color: rgb(var(--black));
+	}
+	.post-date {
+		margin: 0 0 0.5rem 0;
+		font-size: 0.875rem;
+		color: rgb(var(--gray));
+	}
+	.post-desc {
+		margin: 0 0 0.75rem 0;
+		font-size: 1rem;
+		color: rgb(var(--gray-dark));
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+	.tag {
+		display: inline-block;
+		padding: 0.2rem 0.6rem;
+		background: rgb(var(--gray-light));
+		border-radius: 999px;
+		font-size: 0.8rem;
+		color: rgb(var(--gray-dark));
+	}
+
+	.archive-side {
+		position: sticky;
+		top: 1.5rem;
+		max-height: calc(100vh - 3rem);
+		overflow-y: auto;
+		font-size: 0.9rem;
+	}
+	.archive-title {
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: rgb(var(--gray));
+		margin: 0 0 0.5rem 0;
+	}
+	.archive-side button {
+		display: flex;
+		justify-content: space-between;
+		gap: 0.5rem;
+		width: 100%;
+		padding: 0.3rem 0.5rem;
+		background: none;
+		border: 0;
+		border-radius: 6px;
+		font: inherit;
+		color: rgb(var(--gray-dark));
+		text-align: left;
+		cursor: pointer;
+	}
+	.archive-side button:hover {
+		background: rgb(var(--gray-light));
+	}
+	.archive-side button.active {
+		background: rgb(var(--gray-light));
+		color: rgb(var(--black));
+		font-weight: 700;
+	}
+	.count {
+		color: rgb(var(--gray));
+		font-weight: 400;
+	}
+	.year-list,
+	.month-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.year-btn {
+		font-weight: 600 !important;
+	}
+	.month-list {
+		padding-left: 0.9rem;
+		display: none;
+	}
+	.year-item.open > .month-list {
+		display: block;
+	}
+
+	@media (max-width: 720px) {
+		.archive {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+		}
+		.archive-side {
+			order: -1;
+			position: static;
+			max-height: none;
+		}
+	}
+</style>
+
+<script>
+	function init(root: HTMLElement) {
+		const items = [...root.querySelectorAll<HTMLElement>('.post-item')];
+		const buttons = [...root.querySelectorAll<HTMLButtonElement>('.archive-side button')];
+		const noMatch = root.querySelector<HTMLElement>('.no-match');
+
+		function apply(year: string | null, month: string | null) {
+			for (const el of items) {
+				const ok =
+					(!year || el.dataset.year === year) && (!month || el.dataset.month === month);
+				el.hidden = !ok;
+			}
+			if (noMatch) noMatch.hidden = items.some((el) => !el.hidden);
+
+			for (const b of buttons) {
+				const isAll = b.hasAttribute('data-all');
+				const active = isAll
+					? !year
+					: b.classList.contains('month-btn')
+						? b.dataset.year === year && b.dataset.month === month
+						: b.dataset.year === year && !month;
+				b.classList.toggle('active', active);
+			}
+			// 선택한 년도만 월 목록을 펼친다
+			for (const li of root.querySelectorAll<HTMLElement>('.year-item')) {
+				const y = li.querySelector<HTMLElement>('.year-btn')?.dataset.year;
+				li.classList.toggle('open', Boolean(year) && y === year);
+			}
+
+			const hash = year ? (month ? `#${year}-${month.padStart(2, '0')}` : `#${year}`) : '';
+			history.replaceState(null, '', location.pathname + location.search + hash);
+		}
+
+		let year: string | null = null;
+		let month: string | null = null;
+
+		for (const b of buttons) {
+			b.addEventListener('click', () => {
+				if (b.hasAttribute('data-all')) {
+					year = month = null;
+				} else if (b.classList.contains('month-btn')) {
+					const same = year === b.dataset.year && month === b.dataset.month;
+					year = b.dataset.year!;
+					month = same ? null : b.dataset.month!;
+				} else {
+					const same = year === b.dataset.year && !month;
+					year = same ? null : b.dataset.year!;
+					month = null;
+				}
+				apply(year, month);
+			});
+		}
+
+		// #2026 또는 #2026-12 로 바로 들어오는 경우
+		const m = location.hash.match(/^#(\d{4})(?:-(\d{1,2}))?$/);
+		if (m) {
+			year = m[1];
+			month = m[2] ? String(Number(m[2])) : null;
+			apply(year, month);
+		}
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-archive]').forEach(init);
+</script>
