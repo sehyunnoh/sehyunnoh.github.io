@@ -1,0 +1,84 @@
+---
+title: 'LeetCode 3842. Toggle Light Bulbs'
+description: 'dictionary, set, Counter로 풀어 보며 메모리까지 비교한 Daily Algo'
+pubDate: '2026-12-26'
+tags: ['daily', 'algo', 'leetcode', 'hash-table']
+---
+
+## 오늘의 한 줄
+
+오늘 오랜만에 LeetCode를 풀었다. easy 레벨이라 쉽게 접근했고 답도 바로 통과했다.
+
+## 문제
+
+LeetCode 3842: 전구 번호가 담긴 배열 `bulbs`가 주어진다. 모든 전구는 처음에 꺼져 있고, 배열에 번호가 나올 때마다 해당 전구가 toggle된다. 최종적으로 켜져 있는 전구 번호를 정렬해서 반환한다.
+
+## 접근
+
+`result`라는 dictionary를 하나 만들고, 전구가 `result`에 있으면 빼고 없으면 넣었다. 마지막에 `result`에 남은 값을 sort해서 return했다.
+
+## 내가 짠 코드
+
+```python
+class Solution:
+    def toggleLightBulbs(self, bulbs: list[int]) -> list[int]:
+        result = {}
+        for bulb in bulbs:
+            if bulb in result:
+                del result[bulb]
+            else:
+                result[bulb] = True
+        return sorted(result.keys())
+```
+
+## 개선 1: set 사용
+
+통과는 쉽게 했는데, 더 개선할 포인트가 있는지 궁금했다. 생각해 보니 key의 존재 여부만 알면 되니까 굳이 dictionary를 쓸 필요가 없었다. `set`을 쓰면 메모리도 더 아낄 수 있을 것 같았다.
+
+```python
+class Solution:
+    def toggleLightBulbs(self, bulbs: list[int]) -> list[int]:
+        on = set()
+        for b in bulbs:
+            if b in on:
+                on.remove(b)
+            else:
+                on.add(b)
+        return sorted(on)
+```
+
+의도가 더 잘 드러나는 코드가 됐다. 그런데 메모리는 생각과 달랐다. Python 3.12에서 `sys.getsizeof`로 재 보니 `set`이 항상 더 작지는 않았다.
+
+| 원소 개수 | dict (bytes) | set (bytes) |
+| --- | --- | --- |
+| 10 | 352 | 728 |
+| 30 | 1168 | 2264 |
+| 100 | 4688 | 8408 |
+
+CPython의 `set`은 빠른 조회를 위해 빈 칸을 넉넉하게 두기 때문인 것 같다. 여기서 `set`을 쓰는 이유는 메모리보다는 **가독성**이라고 보는 게 맞겠다.
+
+## 개선 2: Pythonic하게 Counter 사용
+
+등장 횟수가 홀수인 전구는 최종적으로 켜져 있으니, 홀수인 것만 가져와 sorting하면 된다.
+
+```python
+from collections import Counter
+
+class Solution:
+    def toggleLightBulbs(self, bulbs: list[int]) -> list[int]:
+        return sorted(b for b, cnt in Counter(bulbs).items() if cnt % 2 == 1)
+```
+
+한 줄이라 깔끔하다. 다만 내부적으로 모든 전구의 개수를 저장했다가 한 번 더 순회하므로, 꺼진 전구까지 들고 있는 만큼 메모리를 좀 더 쓸 수도 있을 것 같다.
+
+## 비교
+
+`n`은 `bulbs`의 길이, `k`는 서로 다른 전구 번호의 개수다.
+
+| | dictionary | set | Counter |
+| --- | --- | --- | --- |
+| 저장하는 것 | 켜진 전구 | 켜진 전구 | 모든 전구의 등장 횟수 |
+| 시간 | O(n + k log k) | O(n + k log k) | O(n + k log k) |
+| 공간 | O(k) | O(k) | O(k) |
+
+Big-O는 셋 다 같다. easy 문제라도 한 번 더 들여다보니 확인해 볼 거리가 있었다.

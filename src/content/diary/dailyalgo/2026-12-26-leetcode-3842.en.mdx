@@ -1,0 +1,84 @@
+---
+title: 'LeetCode 3842. Toggle Light Bulbs'
+description: 'Solving with a dictionary, a set, and Counter, and comparing their memory use'
+pubDate: '2026-12-26'
+tags: ['daily', 'algo', 'leetcode', 'hash-table']
+---
+
+## Today in a Nutshell
+
+I solved a LeetCode problem today for the first time in a while. It was an easy one, so I approached it casually and it passed right away.
+
+## Problem
+
+LeetCode 3842: You get an array `bulbs` of bulb numbers. All bulbs start off, and each time a number appears in the array, that bulb is toggled. Return the numbers of the bulbs that end up on, in sorted order.
+
+## Approach
+
+I made a dictionary called `result`. If a bulb was already in `result`, I removed it, and if not, I added it. At the end I sorted what was left in `result` and returned it.
+
+## My Code
+
+```python
+class Solution:
+    def toggleLightBulbs(self, bulbs: list[int]) -> list[int]:
+        result = {}
+        for bulb in bulbs:
+            if bulb in result:
+                del result[bulb]
+            else:
+                result[bulb] = True
+        return sorted(result.keys())
+```
+
+## Improvement 1: Using a set
+
+It passed easily, but I wondered whether there was anything to improve. I only needed to know whether a key exists, so there was no real reason to use a dictionary. I figured a `set` would also save memory.
+
+```python
+class Solution:
+    def toggleLightBulbs(self, bulbs: list[int]) -> list[int]:
+        on = set()
+        for b in bulbs:
+            if b in on:
+                on.remove(b)
+            else:
+                on.add(b)
+        return sorted(on)
+```
+
+The intent is clearer now. The memory part, though, wasn't what I expected. Measured with `sys.getsizeof` on Python 3.12, a `set` is not always smaller.
+
+| Elements | dict (bytes) | set (bytes) |
+| --- | --- | --- |
+| 10 | 352 | 728 |
+| 30 | 1168 | 2264 |
+| 100 | 4688 | 8408 |
+
+This seems to be because CPython's `set` keeps plenty of empty slots for fast lookups. So the reason to use a `set` here is **readability** more than memory.
+
+## Improvement 2: The Pythonic way with Counter
+
+A bulb that appears an odd number of times ends up on, so I can just take those and sort them.
+
+```python
+from collections import Counter
+
+class Solution:
+    def toggleLightBulbs(self, bulbs: list[int]) -> list[int]:
+        return sorted(b for b, cnt in Counter(bulbs).items() if cnt % 2 == 1)
+```
+
+It's a neat one-liner. However, it stores the count of every bulb and then goes over them once more, so it may use a bit more memory since it also holds the bulbs that are off.
+
+## Comparison
+
+`n` is the length of `bulbs`, and `k` is the number of distinct bulb numbers.
+
+| | dictionary | set | Counter |
+| --- | --- | --- | --- |
+| What it stores | Bulbs that are on | Bulbs that are on | Counts for every bulb |
+| Time | O(n + k log k) | O(n + k log k) | O(n + k log k) |
+| Space | O(k) | O(k) | O(k) |
+
+All three have the same Big-O. Even an easy problem had something worth checking when I took a second look.
